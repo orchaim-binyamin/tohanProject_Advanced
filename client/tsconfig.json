@@ -1,0 +1,9 @@
+//קובץ התצורה הראשי של טייפסקריפט בפרויקט שמגדיר את אפשרויות הקומפילציה
+
+{
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.app.json" },
+    { "path": "./tsconfig.node.json" }
+  ]
+}

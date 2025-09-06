@@ -1,0 +1,34 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+// איך ניגשים לדאטהבייס מהקוד
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+
+
+ // לאיזה דאטהבייס מתחברים ואיך
+datasource db {
+  provider = "sqlserver"
+    url      = env("DATABASE_URL")
+}
+
+// מודל משתמש - מייצג את טבלת המשתמשים במסד הנתונים
+model User {
+  id         Int       @id @default(autoincrement()) // מזהה ייחודי לכל משתמש
+  email      String    @unique                     // כתובת אימייל, חייב להיות ייחודי
+  password   String                                // סיסמה (תשמר מוצפנת)
+  name       String                                // שם המשתמש
+  role       String    @default("USER")            // תפקיד (ADMIN, MANAGER, USER)
+  status     String    @default("ACTIVE")          // סטטוס (ACTIVE, BLOCKED)
+  createdAt  DateTime  @default(now())              // תאריך יצירה
+  updatedAt  DateTime  @updatedAt                   // תאריך עדכון
+}
+
+
+
