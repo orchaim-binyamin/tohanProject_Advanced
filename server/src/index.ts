@@ -5,6 +5,8 @@ import express from "express"; // מייבא את אקספרס - ספריית ש
 import cors from "cors"; // מייבא את קורס - מאפשר קריאות מהדפדפן ממקורות שונים (פתרון בעיית מקור משותף)
 import helmet from "helmet"; // מייבא את הלמט - מוסיף הגנות אבטחה בסיסיות לשרת
 import dotenv from "dotenv"; // מייבא את דוט-אנב לטעינת משתני סביבה מקובץ חיצוני
+import authRoutes from "./routes/auth.routes"; // מייבא את נתיבי האימות האמיתיים עם Prisma
+import eventsRoutes from "./routes/events.routes"; // מייבא את נתיבי האירועים
 
 dotenv.config({ path: "./server.env" }); // טוען את משתני הסביבה מקובץ server.env - מידע רגיש וכתובות
 
@@ -35,39 +37,14 @@ app.get("/api", (_req, res) => {
       api: "GET /api",
       register: "POST /api/auth/register",
       login: "POST /api/auth/login",
+      events: "GET /api/events",
     },
   });
 });
 
-// נתיבי אימות בסיסיים
-app.post("/api/auth/register", (req, res) => {
-  const { name, email, password } = req.body;
-
-  // בשלב זה מחזיר תשובה דמה - בעתיד יתחבר למסד נתונים
-  res.status(201).json({
-    message: "נרשמת בהצלחה!",
-    user: {
-      id: 1,
-      name,
-      email,
-    },
-  });
-});
-
-app.post("/api/auth/login", (req, res) => {
-  const { email, password } = req.body;
-
-  // בשלב זה מחזיר תשובה דמה - בעתיד יבדוק במסד נתונים
-  res.json({
-    message: "התחברת בהצלחה!",
-    token: "demo-token-123",
-    user: {
-      id: 1,
-      email,
-      name: "משתמש דמה",
-    },
-  });
-});
+// שימוש בנתיבים האמיתיים עם Prisma
+app.use("/api/auth", authRoutes); // מחבר את נתיבי האימות האמיתיים עם בדיקת מסד נתונים
+app.use("/api/events", eventsRoutes); // מחבר את נתיבי האירועים
 
 app.listen(PORT, () => {
   // מפעיל את השרת ומאזין לפורט שנבחר
