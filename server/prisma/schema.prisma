@@ -1,34 +1,58 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
+// **תפקיד הקובץ:** הגדרת מבנה מסד הנתונים, טבלאות, קשרים ותכונות
+// זהו קובץ הסכימה הראשי שמגדיר איך נראה מסד הנתונים שלנו
 
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
-// איך ניגשים לדאטהבייס מהקוד
-generator client {
-  provider = "prisma-client-js"
-  output   = "../src/generated/prisma"
+generator client { // מגדיר איך ליצור את לקוח הפריזמה
+  provider = "prisma-client-js" // משתמש בלקוח הג'אווהסקריפט של פריזמה
+  output   = "../src/generated/prisma" // מיקום שמירת הקבצים שנוצרים
 }
 
-
-
- // לאיזה דאטהבייס מתחברים ואיך
-datasource db {
-  provider = "sqlserver"
-    url      = env("DATABASE_URL")
+datasource db { // מגדיר את חיבור מסד הנתונים
+  provider = "sqlserver" // סוג מסד הנתונים - שרת אס-קיו-אל של מיקרוסופט
+  url      = env("DATABASE_URL") // כתובת החיבור ממשתני הסביבה
 }
 
-// מודל משתמש - מייצג את טבלת המשתמשים במסד הנתונים
-model User {
-  id         Int       @id @default(autoincrement()) // מזהה ייחודי לכל משתמש
-  email      String    @unique                     // כתובת אימייל, חייב להיות ייחודי
-  password   String                                // סיסמה (תשמר מוצפנת)
-  name       String                                // שם המשתמש
-  role       String    @default("USER")            // תפקיד (ADMIN, MANAGER, USER)
-  status     String    @default("ACTIVE")          // סטטוס (ACTIVE, BLOCKED)
-  createdAt  DateTime  @default(now())              // תאריך יצירה
-  updatedAt  DateTime  @updatedAt                   // תאריך עדכון
+model User { // טבלת המשתמשים - מכילה את כל פרטי המשתמשים במערכת
+  id            Int            @id @default(autoincrement()) // מזהה ייחודי, מספר עולה אוטומטית
+  email         String         @unique // כתובת מייל - חייבת להיות ייחודית במערכת
+  password      String         // סיסמה מוצפנת של המשתמש
+  name          String         // שם מלא של המשתמש
+  role          String         @default("USER") // תפקיד: ADMIN, MANAGER, USER - ברירת מחדל משתמש רגיל
+  status        String         @default("ACTIVE") // סטטוס: ACTIVE, BLOCKED - ברירת מחדל פעיל
+  managedEvents Event[]        @relation("ManagerEvents") // רשימת האירועים שהמשתמש מנהל (רק למנהלים)
+  registrations Registration[] // רשימת ההרשמות של המשתמש לאירועים שונים
+  createdAt     DateTime       @default(now()) // מתי המשתמש נוצר במערכת
+  updatedAt     DateTime       @updatedAt // מתי המשתמש עודכן לאחרונה - מתעדכן אוטומטית
+
+  @@index([email]) // אינדקס על מייל לחיפוש מהיר
+  @@index([role])  // אינדקס על תפקיד לסינון מהיר לפי הרשאות
 }
 
+model Event { // טבלת האירועים - מכילה את כל האירועים במערכת
+  id            Int            @id @default(autoincrement()) // מזהה ייחודי של האירוע
+  title         String         // כותרת האירוע
+  description   String?        // תיאור האירוע - שדה אופציונלי (יכול להיות ריק)
+  startAt       DateTime       // תאריך ושעת התחלת האירוע
+  location      String         // מיקום קיום האירוע
+  maxSeats      Int            // מספר המקומות המקסימלי באירוע
+  visibility    String         @default("PUBLIC") // רמת הנראות: PUBLIC, PRIVATE - ברירת מחדל ציבורי
+  managerId     Int            // מזהה המנהל האחראי על האירוע
+  manager       User           @relation("ManagerEvents", fields: [managerId], references: [id], onDelete: NoAction, onUpdate: NoAction) // קשר למנהל האירוע
+  registrations Registration[] // רשימת כל ההרשמות לאירוע זה
+  createdAt     DateTime       @default(now()) // מתי האירוע נוצר במערכת
+  updatedAt     DateTime       @updatedAt // מתי האירוע עודכן לאחרונה
 
+  @@index([startAt])    // אינדקס על תאריך לחיפוש מהיר לפי זמן
+  @@index([managerId])  // אינדקס על מזהה מנהל לחיפוש מהיר של אירועי מנהל
+  @@index([visibility]) // אינדקס על נראות לסינון מהיר בין ציבורי לפרטי
+}
 
+model Registration { // טבלת ההרשמות - מקשרת בין משתמשים לאירועים
+  id        Int      @id @default(autoincrement()) // מזהה ייחודי של ההרשמה
+  userId    Int      // מזהה המשתמש שנרשם
+  eventId   Int      // מזהה האירוע אליו נרשם
+  createdAt DateTime @default(now()) // מתי בוצעה ההרשמה
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade) // קשר למשתמש - אם המשתמש נמחק, ההרשמה נמחקת
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade) // קשר לאירוע - אם האירוע נמחק, ההרשמה נמחקת
+
+  @@unique([userId, eventId]) // מונע רישום כפול של אותו משתמש לאותו אירוע
+}
