@@ -16,8 +16,8 @@ model User { // טבלת המשתמשים - מכילה את כל פרטי המש
   email         String         @unique // כתובת מייל - חייבת להיות ייחודית במערכת
   password      String         // סיסמה מוצפנת של המשתמש
   name          String         // שם מלא של המשתמש
-  role          String         @default("USER") // תפקיד: ADMIN, MANAGER, USER - ברירת מחדל משתמש רגיל
-  status        String         @default("ACTIVE") // סטטוס: ACTIVE, BLOCKED - ברירת מחדל פעיל
+  role          String         @default("USER") // תפקיד: "ADMIN", "MANAGER", "USER" - ברירת מחדל משתמש רגיל
+  status        String         @default("ACTIVE") // סטטוס: "ACTIVE", "BLOCKED" - ברירת מחדל פעיל
   managedEvents Event[]        @relation("ManagerEvents") // רשימת האירועים שהמשתמש מנהל (רק למנהלים)
   registrations Registration[] // רשימת ההרשמות של המשתמש לאירועים שונים
   createdAt     DateTime       @default(now()) // מתי המשתמש נוצר במערכת
@@ -34,7 +34,7 @@ model Event { // טבלת האירועים - מכילה את כל האירועי
   startAt       DateTime       // תאריך ושעת התחלת האירוע
   location      String         // מיקום קיום האירוע
   maxSeats      Int            // מספר המקומות המקסימלי באירוע
-  visibility    String         @default("PUBLIC") // רמת הנראות: PUBLIC, PRIVATE - ברירת מחדל ציבורי
+  visibility    String         @default("PUBLIC") // רמת הנראות: "PUBLIC", "PRIVATE" - ברירת מחדל ציבורי
   managerId     Int            // מזהה המנהל האחראי על האירוע
   manager       User           @relation("ManagerEvents", fields: [managerId], references: [id], onDelete: NoAction, onUpdate: NoAction) // קשר למנהל האירוע
   registrations Registration[] // רשימת כל ההרשמות לאירוע זה
@@ -56,3 +56,8 @@ model Registration { // טבלת ההרשמות - מקשרת בין משתמשי
 
   @@unique([userId, eventId]) // מונע רישום כפול של אותו משתמש לאותו אירוע
 }
+
+// הערות על ערכים מותרים (במקום Enums שלא נתמכים ב-SQL Server):
+// Role: "ADMIN", "MANAGER", "USER"
+// UserStatus: "ACTIVE", "BLOCKED"  
+// Visibility: "PUBLIC", "PRIVATE"

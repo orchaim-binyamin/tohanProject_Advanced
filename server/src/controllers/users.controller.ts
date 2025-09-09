@@ -1,11 +1,11 @@
 // **תפקיד הקובץ:** בקר ניהול המשתמשים - מטפל בכל הפעולות על משתמשים (צפייה, יצירה, עדכון, מחיקה)
 // זהו הקובץ שמכיל את כל הפונקציות לניהול משתמשים במערכת לפי הרשאות
 
-import type { Request, Response } from "express"; // מייבא טיפוסי בקשה ותשובה מאקספרס לבטיחות טיפוסים
-import bcrypt from "bcryptjs"; // מייבא ביקריפט להצפנת סיסמאות חדשות
-import { PrismaClient } from "../generated/prisma/client"; // מייבא לקוח פריזמה לעבודה עם מסד הנתונים
+import type { Request, Response } from "express";
+import bcrypt from "bcryptjs";
+import { PrismaClient } from "../generated/prisma/client";
 
-const prisma = new PrismaClient(); // יוצר מופע של לקוח פריזמה לשאילתות
+const prisma = new PrismaClient();
 
 // קבלת רשימת משתמשים עם חיפוש וסינון (אדמין בלבד)
 export async function getUsers(req: Request, res: Response) {

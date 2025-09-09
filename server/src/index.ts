@@ -5,8 +5,10 @@ import express from "express"; // מייבא את אקספרס - ספריית ש
 import cors from "cors"; // מייבא את קורס - מאפשר קריאות מהדפדפן ממקורות שונים (פתרון בעיית מקור משותף)
 import helmet from "helmet"; // מייבא את הלמט - מוסיף הגנות אבטחה בסיסיות לשרת
 import dotenv from "dotenv"; // מייבא את דוט-אנב לטעינת משתני סביבה מקובץ חיצוני
-import authRoutes from "./routes/auth.routes"; // מייבא את נתיבי האימות האמיתיים עם Prisma
-import eventsRoutes from "./routes/events.routes"; // מייבא את נתיבי האירועים
+import authRoutes from "./routes/auth.routes";
+import eventsRoutes from "./routes/events.routes";
+import usersRoutes from "./routes/users.routes";
+import reportsRoutes from "./routes/reports.routes";
 
 dotenv.config({ path: "./server.env" }); // טוען את משתני הסביבה מקובץ server.env - מידע רגיש וכתובות
 
@@ -42,9 +44,11 @@ app.get("/api", (_req, res) => {
   });
 });
 
-// שימוש בנתיבים האמיתיים עם Prisma
-app.use("/api/auth", authRoutes); // מחבר את נתיבי האימות האמיתיים עם בדיקת מסד נתונים
-app.use("/api/events", eventsRoutes); // מחבר את נתיבי האירועים
+// שימוש בנתיבים לפי המפרט
+app.use("/api/auth", authRoutes);
+app.use("/api/events", eventsRoutes);
+app.use("/api/users", usersRoutes);
+app.use("/api/reports", reportsRoutes);
 
 app.listen(PORT, () => {
   // מפעיל את השרת ומאזין לפורט שנבחר
